@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Ag108/MoonHyperPart/src/kway"
+
+import {
+  "Ag108/MoonHyperPart/src/initial",
+  "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics",
+  "Ag108/MoonHyperPart/src/refine",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn construct(@model.Hypergraph, Array[Int64], @multi_metrics.Objective, options? : KOptions) -> Result[KResult, @initial.SolveError]
+
+pub fn improve(@model.Hypergraph, Array[Int32], Array[Int64], @multi_metrics.Objective, budget? : @refine.RefinementBudget) -> Result[KResult, @initial.SolveError]
+
+pub fn solve(@model.Hypergraph, Array[Int64], @multi_metrics.Objective, options? : KOptions) -> Result[KResult, @initial.SolveError]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct KOptions {
+  seed : UInt32
+  starts : Int32
+  search_nodes : Int32
+  refinement : @refine.RefinementBudget
+}
+pub fn KOptions::default() -> Self
+pub fn KOptions::to_repr(Self) -> @debug.Repr
+
+#derive(@debug.Debug)
+pub struct KResult {
+  assignment : Array[Int32]
+  metrics : @multi_metrics.KMetrics
+  initial_value : Int64
+  starts_tried : Int32
+  search_nodes : Int32
+  moves : Int32
+  swaps : Int32
+  passes : Int32
+  candidates : Int32
+  swap_trials : Int32
+  rolled_back : Int32
+  budget_limited : Bool
+}
+pub fn KResult::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
