@@ -1,0 +1,41 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Ag108/MoonHyperPart/src/multi_metrics"
+
+import {
+  "Ag108/MoonHyperPart/src/model",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn uniform_capacities(Int64, Int32, Int32) -> Result[Array[Int64], @model.InputError]
+
+pub fn verify_k(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[KMetrics, @model.InputError]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub struct KMetrics {
+  part_weights : Array[Int64]
+  part_sizes : Array[Int32]
+  capacities : Array[Int64]
+  cut_net : Int64
+  connectivity : Int64
+  max_to_average : Double
+}
+pub fn KMetrics::to_repr(Self) -> @debug.Repr
+pub fn KMetrics::value(Self, Objective) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Objective {
+  CutNet
+  Connectivity
+}
+pub fn Objective::equal(Self, Self) -> Bool
+pub fn Objective::name(Self) -> String
+pub fn Objective::not_equal(Self, Self) -> Bool
+pub fn Objective::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
