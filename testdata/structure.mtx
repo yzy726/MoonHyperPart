@@ -1,0 +1,11 @@
+%%MatrixMarket matrix coordinate pattern general
+% Original MoonHyperPart structural example, Apache-2.0.
+4 8 8
+1 1
+1 2
+2 3
+2 4
+3 5
+3 6
+4 7
+4 8

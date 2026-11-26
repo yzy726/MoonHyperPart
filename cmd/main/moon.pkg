@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/json",
   "Ag108/MoonHyperPart" @lib,
   "Ag108/MoonHyperPart/src/cli",
   "moonbitlang/core/env",

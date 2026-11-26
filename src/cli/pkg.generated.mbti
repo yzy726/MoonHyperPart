@@ -4,6 +4,8 @@ package "Ag108/MoonHyperPart/src/cli"
 import {
   "Ag108/MoonHyperPart",
   "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics",
+  "Ag108/MoonHyperPart/src/multilevel",
   "moonbitlang/core/debug",
 }
 
@@ -26,6 +28,11 @@ pub struct Command {
   imbalance_permille : Int32
   options : @MoonHyperPart.Options
   limits : @model.Limits
+  parts : Int32
+  objective : @multi_metrics.Objective
+  format : String
+  multilevel : @multilevel.MultilevelOptions
+  extended : Bool
 }
 pub fn Command::to_repr(Self) -> @debug.Repr
 

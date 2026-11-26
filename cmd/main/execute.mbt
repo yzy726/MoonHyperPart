@@ -7,6 +7,9 @@ async fn execute(command : @cli.Command) -> Int32 {
       return 2
     }
   }
+  if command.extended {
+    return execute_k(command, text)
+  }
   let graph = match @lib.parse(text, limits=command.limits) {
     Ok(graph) => graph
     Err(error) => {
