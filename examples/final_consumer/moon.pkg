@@ -1,0 +1,2 @@
+import { "Ag108/MoonHyperPart" @hyperpart }
+options("is-main": true)
