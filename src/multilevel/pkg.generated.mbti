@@ -1,0 +1,62 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Ag108/MoonHyperPart/src/multilevel"
+
+import {
+  "Ag108/MoonHyperPart/src/initial",
+  "Ag108/MoonHyperPart/src/kway",
+  "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn contract(@model.Hypergraph, Array[Int64], pair_visits~ : Int32) -> Result[Contraction, @initial.SolveError]
+
+pub fn project(Contraction, Array[Int32]) -> Result[Array[Int32], @initial.SolveError]
+
+pub fn solve(@model.Hypergraph, Array[Int64], @multi_metrics.Objective, options? : @kway.KOptions, multilevel? : MultilevelOptions) -> Result[MultiResult, @initial.SolveError]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub struct Contraction {
+  graph : @model.Hypergraph
+  fine_to_coarse : Array[Int32]
+  pair_visits : Int32
+}
+pub fn Contraction::to_repr(Self) -> @debug.Repr
+
+#derive(@debug.Debug)
+pub struct MultiResult {
+  assignment : Array[Int32]
+  metrics : @multi_metrics.KMetrics
+  initial_value : Int64
+  baseline_value : Int64
+  levels : Int32
+  coarse_vertices : Int32
+  coarse_failures : Int32
+  pair_visits : Int32
+  moves : Int32
+  swaps : Int32
+  passes : Int32
+  candidates : Int32
+  swap_trials : Int32
+  search_nodes : Int32
+  rolled_back : Int32
+  budget_limited : Bool
+}
+pub fn MultiResult::to_repr(Self) -> @debug.Repr
+
+#derive(@debug.Debug)
+pub(all) struct MultilevelOptions {
+  max_levels : Int32
+  min_vertices : Int32
+  max_pair_visits : Int32
+}
+pub fn MultilevelOptions::default() -> Self
+pub fn MultilevelOptions::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits

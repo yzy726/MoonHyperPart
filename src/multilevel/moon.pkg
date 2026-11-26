@@ -1,0 +1,7 @@
+import {
+  "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics" @metrics,
+  "Ag108/MoonHyperPart/src/kway",
+  "Ag108/MoonHyperPart/src/initial",
+  "moonbitlang/core/debug",
+}
