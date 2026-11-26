@@ -3,8 +3,12 @@ package "Ag108/MoonHyperPart"
 
 import {
   "Ag108/MoonHyperPart/src/initial",
+  "Ag108/MoonHyperPart/src/kway",
+  "Ag108/MoonHyperPart/src/matrix_market",
   "Ag108/MoonHyperPart/src/metrics",
   "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics",
+  "Ag108/MoonHyperPart/src/multilevel",
   "Ag108/MoonHyperPart/src/refine",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
@@ -17,21 +21,39 @@ pub fn error_json(@model.InputError) -> String
 
 pub fn inspect_json(@model.Hypergraph) -> String
 
+pub fn k_metrics_json(@model.Hypergraph, @multi_metrics.KMetrics, @multi_metrics.Objective, run? : @json.Json, input? : @json.Json) -> String
+
+pub fn k_result_json(@model.Hypergraph, @multilevel.MultiResult, input? : @json.Json) -> String
+
+pub fn matrix_metadata(@matrix_market.MatrixInput) -> @json.Json
+
 pub fn metrics_json(@model.Hypergraph, @metrics.Metrics, run? : @json.Json) -> String
 
 pub fn parse(StringView, limits? : @model.Limits) -> Result[@model.Hypergraph, @model.InputError]
 
+pub fn parse_matrix(StringView, limits? : @model.Limits) -> Result[@matrix_market.MatrixInput, @model.InputError]
+
 pub fn parse_partition(StringView, Int32, limits? : @model.Limits) -> Result[Array[Int32], @model.InputError]
+
+pub fn parse_partition_k(StringView, Int32, Int32, limits? : @model.Limits) -> Result[Array[Int32], @model.InputError]
 
 pub fn partition(@model.Hypergraph, Array[Int64], options? : Options) -> Result[PartitionResult, @initial.SolveError]
 
+pub fn partition_k(@model.Hypergraph, Array[Int64], objective? : @multi_metrics.Objective, options? : @kway.KOptions, multilevel? : @multilevel.MultilevelOptions) -> Result[@multilevel.MultiResult, @initial.SolveError]
+
 pub fn partition_text(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[String, @model.InputError]
 
+pub fn partition_text_k(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[String, @model.InputError]
+
 pub fn result_json(@model.Hypergraph, PartitionResult) -> String
+
+pub fn uniform_capacities(Int64, Int32, Int32) -> Result[Array[Int64], @model.InputError]
 
 pub fn uniform_capacity(Int64, Int32) -> Result[Int64, @model.InputError]
 
 pub fn verify(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[@metrics.Metrics, @model.InputError]
+
+pub fn verify_k(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[@multi_metrics.KMetrics, @model.InputError]
 
 // Errors
 
@@ -63,9 +85,21 @@ pub using @model {type Hypergraph}
 
 pub using @model {type InputError}
 
+pub using @multi_metrics {type KMetrics}
+
+pub using @kway {type KOptions}
+
 pub using @model {type Limits}
 
+pub using @matrix_market {type MatrixInput}
+
 pub using @metrics {type Metrics}
+
+pub using @multilevel {type MultiResult}
+
+pub using @multilevel {type MultilevelOptions}
+
+pub using @multi_metrics {type Objective}
 
 pub using @refine {type RefinementBudget}
 

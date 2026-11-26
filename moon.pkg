@@ -5,6 +5,10 @@ import {
   "Ag108/MoonHyperPart/src/initial",
   "Ag108/MoonHyperPart/src/refine",
   "Ag108/MoonHyperPart/src/report",
+  "Ag108/MoonHyperPart/src/multi_metrics",
+  "Ag108/MoonHyperPart/src/kway",
+  "Ag108/MoonHyperPart/src/multilevel",
+  "Ag108/MoonHyperPart/src/matrix_market",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }

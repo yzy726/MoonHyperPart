@@ -32,6 +32,9 @@ pub extend Contraction with @debug.Debug::{to_repr}
 /// Work counters include both incumbent and multilevel exploration.
 #derive(Debug)
 pub struct MultiResult {
+  objective : @metrics.Objective
+  options : @kway.KOptions
+  multilevel : MultilevelOptions
   assignment : Array[Int32]
   metrics : @metrics.KMetrics
   initial_value : Int64
@@ -349,6 +352,9 @@ pub fn solve(
     Err(e) => return Err({ kind: "internal", message: e.message, })
   }
   Ok({
+    objective,
+    options,
+    multilevel,
     assignment: best.assignment,
     metrics: measured,
     initial_value: baseline.initial_value,
