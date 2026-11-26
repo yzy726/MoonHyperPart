@@ -31,6 +31,9 @@ jobs:
       - name: Prepare Mooncakes README
         run: python scripts/prepare_package.py
       - run: moon fmt --check
+      - name: Corpus, licenses and distribution rules
+        if: matrix.target == 'native'
+        run: python scripts/audit.py
       - run: moon check --target ${{ matrix.target }} --deny-warn
       - run: moon test --target ${{ matrix.target }} --deny-warn
       - run: moon build --target ${{ matrix.target }} --deny-warn
@@ -46,3 +49,4 @@ jobs:
           python scripts/smoke.py --exe _build/native/debug/build/cmd/main/main.exe
           python scripts/examples.py all --exe _build/native/debug/build/cmd/main/main.exe
           python scripts/benchmark.py --exe _build/native/debug/build/cmd/main/main.exe --output _build/benchmark.json
+          python scripts/benchmark_final.py --exe _build/native/debug/build/cmd/main/main.exe --profile debug --quick --output _build/final-benchmark.json

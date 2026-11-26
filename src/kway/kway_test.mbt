@@ -35,6 +35,28 @@ test "edge/kway eight nonempty isolated partitions" {
 }
 
 ///|
+test "valid/kway five through eight weighted parts with unique heavy capacity" {
+  for k in 5..<9 {
+    let weights = [4L]
+    for _ in 1..<k {
+      weights.push(2L)
+      weights.push(1L)
+    }
+    let caps = Array::make(k, 3L)
+    caps[k - 1] = 4L
+    let pins = Array::makei(weights.length(), fn(i) { i })
+    let g = @model.build(weights, [pins], [3L]).unwrap()
+    for objective in [@metrics.CutNet, @metrics.Connectivity] {
+      let r = @kway.solve(g, caps, objective).unwrap()
+      assert_eq(r.assignment[0], k - 1)
+      assert_eq(r.metrics.part_weights, caps)
+      assert_eq(r.metrics.cut_net, 3L)
+      assert_eq(r.metrics.connectivity, (k - 1).to_int64() * 3L)
+    }
+  }
+}
+
+///|
 test "valid/kway weighted asymmetric packing" {
   let g = @model.build([8L, 7L, 6L, 5L, 4L], [], []).unwrap()
   let r = @kway.solve(g, [8L, 11L, 11L], @metrics.CutNet).unwrap()

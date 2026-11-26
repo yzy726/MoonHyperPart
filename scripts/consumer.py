@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", type=Path)
-    parser.add_argument("--registry", action="store_true", help="resolve the published 0.1.0 from Mooncakes")
+    parser.add_argument("--registry", action="store_true", help="resolve the module version from Mooncakes")
     parser.add_argument("--final", action="store_true", help="exercise the k-way public API")
     args = parser.parse_args()
     if not args.registry:
@@ -35,6 +35,11 @@ def main():
                 names = {member.filename.replace("\\", "/") for member in zipped.infolist()}
                 assert "README.mbt.md" in names and "README.md" not in names
                 assert "项目申报书.md" not in names
+                for name in names:
+                    path = Path(name)
+                    assert path.name not in {"README.md", "AGENTS.md", "goal.md", "项目申报书.md"}, name
+                    if path.suffix.lower() == ".md":
+                        assert not any(word in name.lower() for word in ("acceptance", "验收", "初验", "终验")), name
                 for member in zipped.infolist():
                     path = (package / member.filename.replace("\\", "/")).resolve()
                     assert path.is_relative_to(package.resolve()), member.filename

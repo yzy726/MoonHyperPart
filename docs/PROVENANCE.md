@@ -1,5 +1,7 @@
 # 来源与许可
 
+2026-11-26 终验前重查 GitHub（`hypergraph language:MoonBit`）和 Mooncakes 的 hypergraph、partition、hyperedge 检索。GitHub 返回本仓库；Mooncakes 的最近邻为 [moonbitstack/moongraph](https://mooncakes.io/docs/moonbitstack/moongraph)，其说明明确不建模超图。本次有限检索没有发现另一个同范围的 MoonBit 加权多层超图划分 API，不作为全球无重复保证。项目定位仍是原生超边、显式容量与原图独立验证。
+
 终验固定语料见 `benchmarks/final-manifest.json`：七份自创 hMETIS 实例与三份未修改的 SuiteSparse HB 调查矩阵。真实数据的 CC-BY 4.0 许可、作者、引用与转换规则详见 `testdata/real/NOTICE.md`。原始文件及元数据完整保留；模型转换在运行时完成。另有三个自创规模夹具，均按 Apache-2.0 分发。
 
 Mt-KaHyPar 终验黑盒对照使用官方 `mtkahypar==1.7.post1` wheel，许可证为 MIT；未引入其实现代码或测试夹具。实际对照结果和限制保存在单独记录中。
