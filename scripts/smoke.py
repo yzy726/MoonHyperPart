@@ -48,6 +48,33 @@ def main():
         error = run(["partition", invalid, "--output", rejected], expected=2)
         assert error["code"] == "duplicate_pin" and error["line"] == 2
         assert not rejected.exists()
+        four = ROOT / "testdata/four_way.hgr"
+        for objective in ("cut-net", "connectivity"):
+            output = temporary / f"four-{objective}.part"
+            flags = ["--parts", "4", "--objective", objective, "--capacities", "3,3,3,3"]
+            solved = run(["partition", four, "--output", output, *flags])
+            assert solved["schema_version"] == 2 and solved["objective"] == objective
+            assert solved["cut_net"] == "1" and solved["connectivity"] == "3"
+            assert solved["run"]["levels"] > 0
+            verified = run(["verify", four, output, *flags])
+            for field in ("cut_net", "connectivity", "part_weights", "objective_value"):
+                assert solved[field] == verified[field]
+        matrix = ROOT / "testdata/structure.mtx"
+        info = run(["inspect", matrix, "--format", "matrix-market"])
+        assert info["input"]["source_rows"] == [1, 2, 3, 4]
+        assert info["input"]["source_columns"] == list(range(1, 9))
+        output = temporary / "matrix.part"
+        flags = ["--format", "matrix-market", "--parts", "4", "--capacities", "2,2,2,2"]
+        solved = run(["partition", matrix, "--output", output, *flags])
+        assert solved["cut_net"] == "0"
+        assert run(["verify", matrix, output, *flags])["cut_net"] == "0"
+        external = temporary / "external.part"
+        external.write_text("0\n0\n1\n1\n2\n2\n3\n3\n", encoding="utf-8")
+        assert run(["verify", matrix, external, *flags])["connectivity"] == "0"
+        external.write_text("0\n0\n1\n1\n2\n2\n3\n4\n", encoding="utf-8")
+        assert run(["verify", matrix, external, *flags], expected=4)["code"] == "partition_id"
+        run(["partition", four, "--output", temporary / "never.part", "--parts", "4", "--capacities", "2,2"], expected=2)
+        run(["partition", four, "--output", temporary / "never.part", "--parts", "8", "--capacities", ",".join(["1"]*8)], expected=3)
         exhausted = temporary / "exhausted.part"
         error = run(["partition", ROOT / "testdata/repair_budget.hgr", "--output", exhausted,
                      "--capacities", "15,15", "--starts", "1", "--search-nodes", "0"], expected=3)

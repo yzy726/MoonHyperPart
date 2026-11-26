@@ -10,6 +10,11 @@ pub struct Command {
   imbalance_permille : Int32
   options : @lib.Options
   limits : @lib.Limits
+  parts : Int32
+  objective : @lib.Objective
+  format : String
+  multilevel : @lib.MultilevelOptions
+  extended : Bool
 }
 
 ///|
@@ -94,6 +99,11 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
   let mut options = @lib.Options::default()
   let mut refinement = options.refinement
   let mut limits = @lib.Limits::default()
+  let mut parts = 2
+  let mut objective = @lib.Objective::CutNet
+  let mut format = "hgr"
+  let mut multilevel = @lib.MultilevelOptions::default()
+  let mut extended = false
   if action == "help" {
     return Ok({
       action,
@@ -105,6 +115,11 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
       imbalance_permille: 30,
       options,
       limits,
+      parts,
+      objective,
+      format,
+      multilevel,
+      extended,
     })
   }
   if action != "inspect" && action != "partition" && action != "verify" {
@@ -142,15 +157,71 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
       key == "--moves" ||
       key == "--swap-trials" ||
       key == "--candidates" ||
+      key == "--levels" ||
+      key == "--min-vertices" ||
+      key == "--pair-visits" ||
       key == "--output"
     if solver_flag && action != "partition" {
       return Err(arg_error(key + " requires partition"))
     }
-    if (key == "--imbalance" || key == "--capacities" || key == "--report") &&
+    if (
+        key == "--imbalance" ||
+        key == "--capacities" ||
+        key == "--report" ||
+        key == "--parts" ||
+        key == "--objective"
+      ) &&
       action == "inspect" {
       return Err(arg_error(key + " requires partition or verify"))
     }
     match key {
+      "--parts" => {
+        parts = match number(value, 2L, 8L) {
+          Ok(x) => x.to_int()
+          Err(e) => return Err(e)
+        }
+        extended = true
+      }
+      "--objective" => {
+        objective = match value {
+          "cut-net" => @lib.Objective::CutNet
+          "connectivity" => @lib.Objective::Connectivity
+          _ =>
+            return Err(arg_error("objective must be cut-net or connectivity"))
+        }
+        extended = true
+      }
+      "--format" => {
+        if value != "hgr" && value != "matrix-market" {
+          return Err(arg_error("format must be hgr or matrix-market"))
+        }
+        format = value
+        extended = true
+      }
+      "--levels" => {
+        let x = match number(value, 0L, 20L) {
+          Ok(x) => x.to_int()
+          Err(e) => return Err(e)
+        }
+        multilevel = { ..multilevel, max_levels: x, }
+        extended = true
+      }
+      "--min-vertices" => {
+        let x = match number(value, 2L, 100000L) {
+          Ok(x) => x.to_int()
+          Err(e) => return Err(e)
+        }
+        multilevel = { ..multilevel, min_vertices: x, }
+        extended = true
+      }
+      "--pair-visits" => {
+        let x = match number(value, 0L, 10000000L) {
+          Ok(x) => x.to_int()
+          Err(e) => return Err(e)
+        }
+        multilevel = { ..multilevel, max_pair_visits: x, }
+        extended = true
+      }
       "--output" => output = Some(value)
       "--report" => report = Some(value)
       "--imbalance" =>
@@ -160,22 +231,21 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
         }
       "--capacities" => {
         let parts = value.split(",").to_array()
-        if parts.length() != 2 {
+        if parts.length() < 2 || parts.length() > 8 {
           return Err(
             arg_error(
-              "capacities require two positive integers separated by a comma",
+              "capacities require 2..8 positive comma-separated integers",
             ),
           )
         }
-        let a = match number(parts[0], 1L, 9223372036854775807L) {
-          Ok(x) => x
-          Err(e) => return Err(e)
+        let caps : Array[Int64] = []
+        for part in parts {
+          match number(part, 1L, 9223372036854775807L) {
+            Ok(x) => caps.push(x)
+            Err(e) => return Err(e)
+          }
         }
-        let b = match number(parts[1], 1L, 9223372036854775807L) {
-          Ok(x) => x
-          Err(e) => return Err(e)
-        }
-        capacities = Some([a, b])
+        capacities = Some(caps)
       }
       "--seed" => {
         let seed = match number(value, 0L, 4294967295L) {
@@ -261,6 +331,11 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
   if seen.get("--capacities") is Some(_) && seen.get("--imbalance") is Some(_) {
     return Err(arg_error("choose capacities or imbalance"))
   }
+  if capacities is Some(caps) {
+    if caps.length() != parts {
+      return Err(arg_error("capacity count must equal --parts (default 2)"))
+    }
+  }
   let count = if action == "verify" { 2 } else { 1 }
   if positional.length() != count {
     return Err(arg_error("incorrect number of input paths"))
@@ -294,11 +369,16 @@ pub fn parse_args(args : Array[String]) -> Result[Command, @lib.InputError] {
     imbalance_permille,
     options: { ..options, refinement, },
     limits,
+    parts,
+    objective,
+    format,
+    multilevel,
+    extended,
   })
 }
 
 ///|
 /// Command synopsis and exact option units.
 pub fn help() -> String {
-  "MoonHyperPart 0.1.0\ninspect INPUT.hgr\npartition INPUT.hgr --output OUTPUT.part [--report METRICS.json]\nverify INPUT.hgr PARTITION.part [--report METRICS.json]\nBalance: --capacities C0,C1 | --imbalance 0.030 (default)\nSolver: --seed 726 --starts 8 --search-nodes 100000\nFM: --passes 8 --moves 10000 --swap-trials 10000 --candidates 200000\nResource bounds: --max-vertices 100000 --max-edges 100000 --max-pins 1000000 --max-input-bytes 16777216\nExit codes: 0 success, 2 input/arguments, 3 search/impossibility, 4 verification, 5 I/O, 6 internal error\nOutput files must be new paths. Weights and objectives in JSON are decimal strings.\n"
+  "MoonHyperPart\ninspect INPUT\npartition INPUT --output OUTPUT.part [--report METRICS.json]\nverify INPUT PARTITION.part [--report METRICS.json]\nFinal API: --parts 2..8 --objective cut-net|connectivity --format hgr|matrix-market\nAny final option enables multilevel solving and schema 2; without these options the 0.1 two-way behavior/schema is preserved.\nBalance: --capacities C0,C1,... (count equals --parts, default 2) | --imbalance 0.030 (default)\nSolver: --seed 726 --starts 8 --search-nodes 100000\nFM per level: --passes 8 --moves 10000 --swap-trials 10000 --candidates 200000\nMultilevel: --levels 12 (0..20) --min-vertices 8 --pair-visits 1000000 (total)\nResource bounds: --max-vertices 100000 --max-edges 100000 --max-pins 1000000 --max-input-bytes 16777216\nExit codes: 0 success, 2 input/arguments/overflow, 3 search/impossibility, 4 verification, 5 I/O, 6 internal error\nOutput files must be new paths. Weights and objectives in JSON are decimal strings.\n"
 }
