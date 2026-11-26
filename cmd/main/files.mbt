@@ -51,7 +51,7 @@ async fn stage_file(
 
 ///|
 // Stage every artifact before publishing names. Only newly created paths are removed on failure.
-async fn write_outputs(outputs : Array[(String, String)]) -> Unit {
+async fn commit_outputs(outputs : Array[(String, String)]) -> Unit {
   let owned : Array[String] = []
   let published : Array[String] = []
   try {
@@ -81,4 +81,11 @@ async fn write_outputs(outputs : Array[(String, String)]) -> Unit {
       raise OutputFailure(message)
     }
   }
+}
+
+///|
+// Finish staging/publishing/cleanup as one cancellation-protected transaction.
+// This also makes the async runtime dependency explicit on both toolchains.
+async fn write_outputs(outputs : Array[(String, String)]) -> Unit {
+  @async.protect_from_cancel <| () => { commit_outputs(outputs) }
 }
