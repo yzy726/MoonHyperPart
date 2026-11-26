@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Ag108/MoonHyperPart/src/matrix_market"
+
+import {
+  "Ag108/MoonHyperPart/src/model",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parse_matrix(StringView, limits? : @model.Limits) -> Result[MatrixInput, @model.InputError]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub struct MatrixInput {
+  graph : @model.Hypergraph
+  rows : Int32
+  columns : Int32
+  entries : Int32
+  source_rows : Array[Int32]
+  source_columns : Array[Int32]
+  duplicate_entries : Int32
+  empty_rows : Int32
+  field : String
+  ignored_values : Bool
+}
+pub fn MatrixInput::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
