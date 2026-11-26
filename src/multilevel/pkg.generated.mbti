@@ -29,6 +29,9 @@ pub fn Contraction::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub struct MultiResult {
+  objective : @multi_metrics.Objective
+  options : @kway.KOptions
+  multilevel : MultilevelOptions
   assignment : Array[Int32]
   metrics : @multi_metrics.KMetrics
   initial_value : Int64

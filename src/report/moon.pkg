@@ -1,6 +1,7 @@
 import {
   "Ag108/MoonHyperPart/src/model",
   "Ag108/MoonHyperPart/src/metrics",
+  "Ag108/MoonHyperPart/src/multi_metrics",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }

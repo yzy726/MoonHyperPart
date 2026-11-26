@@ -4,6 +4,7 @@ package "Ag108/MoonHyperPart/src/report"
 import {
   "Ag108/MoonHyperPart/src/metrics",
   "Ag108/MoonHyperPart/src/model",
+  "Ag108/MoonHyperPart/src/multi_metrics",
   "moonbitlang/core/json",
 }
 
@@ -12,11 +13,17 @@ pub fn error_json(@model.InputError) -> String
 
 pub fn inspect_json(@model.Hypergraph) -> String
 
+pub fn k_metrics_json(@model.Hypergraph, @multi_metrics.KMetrics, @multi_metrics.Objective, run? : @json.Json, input? : @json.Json) -> String
+
 pub fn metrics_json(@model.Hypergraph, @metrics.Metrics, run? : @json.Json) -> String
 
 pub fn parse_partition(StringView, Int32, limits? : @model.Limits) -> Result[Array[Int32], @model.InputError]
 
+pub fn parse_partition_k(StringView, Int32, Int32, limits? : @model.Limits) -> Result[Array[Int32], @model.InputError]
+
 pub fn partition_text(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[String, @model.InputError]
+
+pub fn partition_text_k(@model.Hypergraph, Array[Int32], Array[Int64]) -> Result[String, @model.InputError]
 
 // Errors
 
