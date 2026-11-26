@@ -1,0 +1,35 @@
+name: External benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install MoonBit and pinned reference
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          python -m pip install mtkahypar==1.7.post1
+      - name: Build and measure both solvers
+        run: |
+          python scripts/prepare_package.py
+          moon build cmd/main --target native --release --deny-warn
+          python scripts/benchmark_final.py --exe _build/native/release/build/cmd/main/main.exe --output _build/final-linux.json
+          python scripts/reference.py --exe _build/native/release/build/cmd/main/main.exe --moon-results _build/final-linux.json --output _build/reference-linux.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-reference-records
+          path: |
+            _build/final-linux.json
+            _build/reference-linux.json
