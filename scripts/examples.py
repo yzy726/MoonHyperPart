@@ -60,7 +60,7 @@ def main():
                     assert not part.exists()
                     print(json.dumps([invalid, exhausted]))
                 elif name == "matrix_to_hypergraph":
-                    graph = ROOT / "testdata/structure.mtx"
+                    graph = ROOT / "testdata/real/ash219.mtx"
                     flags = ["--format", "matrix-market", "--parts", "4", "--objective", "connectivity"]
                     info = cli(["inspect", graph, "--format", "matrix-market"])
                     solved = cli(["partition", graph, "--output", part, *flags])

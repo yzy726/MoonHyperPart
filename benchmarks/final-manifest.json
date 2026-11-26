@@ -1,0 +1,213 @@
+{
+  "schema_version": 2,
+  "registered_date": "2026-11-26",
+  "description": "Fixed before final quality/scaling/reference measurements; no selection by results",
+  "seeds": [
+    1,
+    726,
+    2026
+  ],
+  "objectives": [
+    "cut-net",
+    "connectivity"
+  ],
+  "threads": 1,
+  "baseline": {
+    "starts": 1,
+    "passes": 0,
+    "levels": 0
+  },
+  "solver": {
+    "starts": 8,
+    "search_nodes": 100000,
+    "passes": 8,
+    "moves": 10000,
+    "swap_trials": 10000,
+    "candidates": 200000,
+    "levels": 12,
+    "min_vertices": 8,
+    "pair_visits": 1000000
+  },
+  "external": {
+    "package": "mtkahypar==1.7.post1",
+    "preset": "DEFAULT",
+    "threads": 1,
+    "exact_integer_capacities": true
+  },
+  "instances": [
+    {
+      "sha256": "c7412d1f880052561c9617f4d2ce4da3b85907d4f78565bc2a5dc16110cf7b12",
+      "path": "testdata/tiny_optimum.hgr",
+      "capacities": [
+        "3",
+        "3"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "sha256": "09ddc22c599d7e7ec4c65a2dd846c6020c8786496a945b639f9d26248fdd799c",
+      "path": "testdata/weighted_balance.hgr",
+      "capacities": [
+        "3",
+        "3"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "sha256": "8b8a448c9501279f860db3e630e9ac6143151405b372e9a8a1f7ab73fde88d2b",
+      "path": "testdata/repair_budget.hgr",
+      "capacities": [
+        "15",
+        "15"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "sha256": "11844db98d37699a32d5446f777d210703f6f124e5fc6a704fd6c599c9b6e7b4",
+      "path": "testdata/clustered12.hgr",
+      "capacities": [
+        "6",
+        "6"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "sha256": "de343ba3552df2f2bd82a2a3fa32df4f04bb6e529054a6f6dbc302d8c1826920",
+      "path": "testdata/disconnected8.hgr",
+      "capacities": [
+        "4",
+        "4"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "sha256": "89eb5d9995ae5ba8b93a3e2bf5de127c904220d984bc5f22a9aade73e64d631e",
+      "path": "testdata/isolated6.hgr",
+      "capacities": [
+        "3",
+        "3"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "testdata/four_way.hgr",
+      "capacities": [
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0",
+      "sha256": "ed62ebc5b3b44802e304783a6c0a59f03d64d8eff9613db74b515fcdbf9451ce"
+    },
+    {
+      "path": "testdata/real/ash219.mtx",
+      "capacities": [
+        "22",
+        "22",
+        "22",
+        "22"
+      ],
+      "format": "matrix-market",
+      "kind": "real",
+      "license": "CC-BY-4.0",
+      "source": "https://sparse.tamu.edu/HB/ash219",
+      "download": "https://www.cise.ufl.edu/research/sparse/MM/HB/ash219.tar.gz",
+      "modified": false,
+      "sha256": "71b65958b56421e190f76a387ce3e2f67036ddf60f557f460ee2a254db498595"
+    },
+    {
+      "path": "testdata/real/ash331.mtx",
+      "capacities": [
+        "27",
+        "27",
+        "27",
+        "27"
+      ],
+      "format": "matrix-market",
+      "kind": "real",
+      "license": "CC-BY-4.0",
+      "source": "https://sparse.tamu.edu/HB/ash331",
+      "download": "https://www.cise.ufl.edu/research/sparse/MM/HB/ash331.tar.gz",
+      "modified": false,
+      "sha256": "2e5c6821e762b5ad74827469c454bb7ca828c3f23754c08fdd18749bb6963683"
+    },
+    {
+      "path": "testdata/real/ash608.mtx",
+      "capacities": [
+        "49",
+        "49",
+        "49",
+        "49"
+      ],
+      "format": "matrix-market",
+      "kind": "real",
+      "license": "CC-BY-4.0",
+      "source": "https://sparse.tamu.edu/HB/ash608",
+      "download": "https://www.cise.ufl.edu/research/sparse/MM/HB/ash608.tar.gz",
+      "modified": false,
+      "sha256": "3fe48b559727c19b980587b5a217a39a7dfae1323eb7e824087c3360958c8654"
+    }
+  ],
+  "scaling": [
+    {
+      "path": "testdata/scale/clustered100.hgr",
+      "vertices": 100,
+      "pins": 138,
+      "capacities": [
+        "26",
+        "26",
+        "26",
+        "26"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0",
+      "sha256": "dea4e03e427f981ff3917d6b303664fc2929e8b75c6e510a1b6d3c65812ed2fe"
+    },
+    {
+      "path": "testdata/scale/clustered1000.hgr",
+      "vertices": 1000,
+      "pins": 1398,
+      "capacities": [
+        "258",
+        "258",
+        "258",
+        "258"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0",
+      "sha256": "9aa802d172a95004b06e5615b1e098167dc1240eae895d9a490d871d23f04282"
+    },
+    {
+      "path": "testdata/scale/clustered10000.hgr",
+      "vertices": 10000,
+      "pins": 13998,
+      "capacities": [
+        "2575",
+        "2575",
+        "2575",
+        "2575"
+      ],
+      "format": "hgr",
+      "kind": "synthetic",
+      "license": "Apache-2.0",
+      "sha256": "78ad58df8f077b299ba68348c14391a5570c13067c76ec070c2055eeebcfeb27"
+    }
+  ]
+}
