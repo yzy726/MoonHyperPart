@@ -1,5 +1,17 @@
 # 文件格式
 
+## 0.2 Matrix Market 与多路输出
+
+`parse_matrix` / `--format matrix-market` 支持首行 `%%MatrixMarket matrix coordinate FIELD general`，FIELD 为 pattern、integer、real。首行必须在第一物理行；随后允许空白和整行 `%` 注释。维度行为正的行数、正的列数和非负存储坐标数，之后必须恰好给定数量的坐标记录，编号从 1 开始。pattern 为两字段，数值格式为三字段；实数字段接受符号、小数与 e/E 指数，整数可任意精度，因为数值不参与权重。NaN、Inf、无效数字、complex、array 和对称压缩格式明确拒绝。格式语义参考 [NIST Matrix Market](https://math.nist.gov/MatrixMarket/formats.html)。
+
+列完整保留为单位权重顶点，非空行按原行顺序生成单位权重超边。每行坐标排序并去重；孤立列保留，空行不生成空超边。所有存储坐标（包括数值为零的记录）均参与结构，数值只检查语法而忽略。`MatrixInput` 和 JSON 的 `input` 提供一基原始 `source_rows`、`source_columns`、维度、存储数、去重数、空行数、field 与 `ignored_values`。原始数据文件不会被修改。
+
+`parse_partition_k(text,n,k)` 要求恰好 n 行，ID 为单个规范十进制 `0`..`k-1`，k=2..8；支持 CRLF 和可选最后换行。`partition_text_k` 导出前从原图独立验证完整性、容量与非空性。`verify --parts K` 可导入任何工具按同一原始顶点顺序生成的文件。
+
+新增多路/多层 CLI 参数启用 JSON schema 2；默认旧命令和 `partition` API 保持 schema 1。schema 2 包含 `objective`、精确十进制字符串 `objective_value`、cut-net、connectivity、每块权重与容量、分区顶点数、seed 和资源计数。`run.budget` 明确哪些 FM/构造预算按每层计算，匹配预算为所有层合计。`run.single_level_value` 是原图单层改进后的兜底目标；`initial_value` 是其构造目标。`coarse_failures` 记录粗图装箱尝试失败，不代表原图不可行。
+
+## 0.1 hMETIS 与兼容输出
+
 hMETIS 首行为 `m n [fmt]`。m 可为 0，n 至少为 1。格式编号与权重位置如下。
 
 | fmt | 超边行 | 顶点权重行 |

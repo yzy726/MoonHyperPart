@@ -28,5 +28,5 @@ docs/*终验*.md
 **/*验收*.md
 **/*初验*.md
 **/*终验*.md
-/README.md
+**/README.md
 !/README.mbt.md

@@ -11,7 +11,7 @@
 
 name = "Ag108/MoonHyperPart"
 
-version = "0.1.0"
+version = "0.2.0"
 
 readme = "README.mbt.md"
 
@@ -25,4 +25,4 @@ preferred_target = "native"
 
 supported_targets = "+native+js+wasm-gc"
 
-description = "Deterministic weighted hypergraph bipartitioning with independent validation"
+description = "Deterministic multilevel k-way hypergraph partitioning with independent validation"
