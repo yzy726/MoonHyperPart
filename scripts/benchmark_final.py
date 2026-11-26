@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import tempfile
 import time
@@ -68,7 +69,14 @@ def independent_score(graph, assignment, capacities):
 def measured(arguments, timeout=120):
     """Drain pipes during execution; retain OS peak working set, not heap estimates."""
     started = time.perf_counter()
-    process = subprocess.Popen(list(map(str, arguments)), cwd=ROOT, text=True,
+    memory_file = None
+    command = list(map(str, arguments))
+    if sys_platform_linux() and Path("/usr/bin/time").exists():
+        handle = tempfile.NamedTemporaryFile(prefix="moonhyperpart-rss-", delete=False)
+        memory_file = Path(handle.name)
+        handle.close()
+        command = ["/usr/bin/time", "-q", "-f", "%M", "-o", str(memory_file), *command]
+    process = subprocess.Popen(command, cwd=ROOT, text=True,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     peak = peak_working_set(process)
     while True:
@@ -82,11 +90,18 @@ def measured(arguments, timeout=120):
             if time.perf_counter() - started > timeout:
                 process.kill()
                 process.communicate()
+                if memory_file:
+                    memory_file.unlink(missing_ok=True)
                 return None, {"status": "timeout", "seconds": time.perf_counter() - started,
                               "observed_peak_working_set_bytes": peak, "timeout_seconds": timeout}
     reading = peak_working_set(process)
     if reading is not None:
         peak = max(peak or 0, reading)
+    if memory_file:
+        text = memory_file.read_text().strip()
+        if text.isdecimal():
+            peak = int(text) * 1024
+        memory_file.unlink(missing_ok=True)
     lines = [line for line in stdout.splitlines() if line.startswith("{")]
     report = json.loads(lines[-1]) if lines else None
     timing = {"status": "ok" if process.returncode == 0 else "failed", "exit_code": process.returncode,
@@ -94,6 +109,10 @@ def measured(arguments, timeout=120):
     if process.returncode:
         timing["stderr"] = stderr[-2000:]
     return report, timing
+
+
+def sys_platform_linux():
+    return platform.system() == "Linux"
 
 
 def verify(exe, item, part, objective, report):
@@ -118,7 +137,7 @@ def metadata(executable, profile):
             "platform": platform.platform(), "processor": platform.processor(), "logical_cpus": os.cpu_count(),
             "threads": 1, "build_profile": profile, "executable_sha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
             "toolchain": subprocess.check_output(["moon", "version", "--all"], cwd=ROOT, text=True).strip(),
-            "memory_method": "GetProcessMemoryInfo.PeakWorkingSetSize" if os.name == "nt" else "unmeasured",
+            "memory_method": "GetProcessMemoryInfo.PeakWorkingSetSize" if os.name == "nt" else ("GNU time maximum resident set size" if sys_platform_linux() and Path("/usr/bin/time").exists() else "unmeasured"),
             "timing_scope": "wall time including process startup, input decoding, solving and report output; independent verification excluded"}
 
 
