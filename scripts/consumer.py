@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+import re
 from prepare_package import prepare_readme
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,11 +16,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--registry", action="store_true", help="resolve the published 0.1.0 from Mooncakes")
+    parser.add_argument("--final", action="store_true", help="exercise the k-way public API")
     args = parser.parse_args()
     if not args.registry:
         prepare_readme()
         subprocess.run(["moon", "package"], cwd=ROOT, check=True, timeout=120)
-    archive = ROOT / "_build/publish/Ag108-MoonHyperPart-0.1.0.zip"
+    version = re.search(r'version\s*=\s*"([^"]+)"', (ROOT / "moon.mod").read_text()).group(1)
+    archive = ROOT / f"_build/publish/Ag108-MoonHyperPart-{version}.zip"
     workspace_parent = ROOT / ".agent-workplace"
     workspace_parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="consumer-", dir=workspace_parent) as name:
@@ -37,8 +40,11 @@ def main():
                     assert path.is_relative_to(package.resolve()), member.filename
                 zipped.extractall(package)
         consumer = workspace / "consumer"
-        shutil.copytree(ROOT / "examples/cli_consumer", consumer,
+        source = "final_consumer" if args.final else "cli_consumer"
+        shutil.copytree(ROOT / "examples" / source, consumer,
                         ignore=shutil.ignore_patterns("_build", ".mooncakes"))
+        manifest = consumer / "moon.mod"
+        manifest.write_text(re.sub(r'Ag108/MoonHyperPart@[^"\s]+', f'Ag108/MoonHyperPart@{version}', manifest.read_text()), encoding="utf-8")
         if args.registry:
             subprocess.run(["moon", "update"], cwd=consumer, check=True, timeout=120)
         else:
@@ -56,11 +62,15 @@ def main():
             assignments.append([int(line) for line in lines[report_line + 1:]])
         assert results[0] == results[1] == results[2]
         assert assignments[0] == assignments[1] == assignments[2]
-        assert results[0]["cut_net"] == "1" and len(assignments[0]) == 6
+        assert results[0]["cut_net"] == "1" and len(assignments[0]) == (12 if args.final else 6)
+        if args.final:
+            assert results[0]["connectivity"] == "3" and results[0]["schema_version"] == 2
         if args.exe:
             part = workspace / "cli.part"
-            process = subprocess.run([str(args.exe.resolve()), "partition", str(ROOT / "testdata/tiny_optimum.hgr"),
-                                      "--output", str(part), "--capacities", "3,3", "--starts", "1"],
+            graph = "four_way.hgr" if args.final else "tiny_optimum.hgr"
+            flags = ["--parts", "4", "--objective", "connectivity", "--capacities", "3,3,3,3"] if args.final else ["--capacities", "3,3", "--starts", "1"]
+            process = subprocess.run([str(args.exe.resolve()), "partition", str(ROOT / "testdata" / graph),
+                                      "--output", str(part), *flags],
                                      text=True, capture_output=True, timeout=30)
             assert process.returncode == 0, (process.stdout, process.stderr)
             assert json.loads(process.stdout) == results[0]
