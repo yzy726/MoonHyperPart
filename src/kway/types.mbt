@@ -46,7 +46,7 @@ pub extend KResult with @debug.Debug::{to_repr}
 fn validate(
   g : @model.Hypergraph,
   caps : Array[Int64],
-  objective : @metrics.Objective,
+  _objective : @metrics.Objective,
   options : KOptions,
 ) -> Result[Unit, @initial.SolveError] {
   if g.edge_count() >
@@ -81,8 +81,9 @@ fn validate(
       return Err({ kind: "options", message: "capacities must be positive", })
     }
   }
-  // Bound every possible intermediate objective so gain arithmetic cannot overflow.
-  if objective == @metrics.Connectivity {
+  // Both metrics are reported for either selected objective. Bound all possible
+  // intermediate connectivity values before solving, including cut-net runs.
+  {
     let mut bound = 0L
     for e in 0..<g.edge_count() {
       let factor = (if g.edge_size(e) < caps.length() {

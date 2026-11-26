@@ -124,6 +124,16 @@ test "invalid/kway improve rejects invalid initial assignment" {
 }
 
 ///|
+test "edge/kway objective range failure is explicit for both reported metrics" {
+  let g = @model.build([1L, 1L, 1L], [[0, 1, 2]], [9223372036854775807L]).unwrap()
+  for objective in [@metrics.CutNet, @metrics.Connectivity] {
+    assert_true(
+      @kway.solve(g, [1L, 1L, 1L], objective) is Err({ kind: "overflow", .. }),
+    )
+  }
+}
+
+///|
 test "valid/kway seeded small graph feasibility and nonworsening" {
   for seed in 1..<12 {
     let edges = Array::makei(10, fn(e) {
